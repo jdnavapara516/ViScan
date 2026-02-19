@@ -1,35 +1,62 @@
-# ViScan - BRTS Violation Detection System 🚍
+# 🚍 ViScan – BRTS Violation Detection System using ANPR
 
-ViScan is a Django-based web application designed to detect BRTS lane violations using Automatic Number Plate Recognition (ANPR) powered by YOLO. The system captures vehicle number plates, detects violations, and notifies users via SMS.
+ViScan is an AI-powered web-based violation detection system developed to monitor unauthorized vehicle entry into BRTS lanes using Automatic Number Plate Recognition (ANPR).
+
+The system detects vehicle number plates using a trained YOLOv11 deep learning model and extracts the vehicle registration number using the Gemini API. Once a violation is identified, the vehicle owner is notified via SMS and the fine amount is deducted from their in-app wallet.
+
+---
+
+## 🎯 Objective
+
+To automate the process of detecting BRTS lane violations using computer vision and provide a smart digital system for violation tracking and fine management.
 
 ---
 
 ## 🚀 Features
 
-* User Registration & Login System
-* Vehicle Registration
-* ANPR-based Violation Detection using YOLOv11
-* Wallet System for Fine Payments
-* Admin Dashboard
-* SMS Notifications via Twilio
-* Automatic Number Plate Detection (YOLO v11 small)
+* 🔐 User Registration and Authentication
+* 🚗 Vehicle Registration System
+* 📷 Number Plate Detection using YOLOv11
+* 🔎 Number Plate Text Extraction using Gemini API
+* 💰 Digital Wallet System for Fine Payment
+* 📩 SMS Notification via Twilio
+* 🛠️ Admin Dashboard for Violation Management
+* 📊 Violation History Tracking
 
 ---
 
-## 🛠️ Tech Stack
+## 🧠 ANPR Processing Pipeline
 
-* Django 5.2
-* Python 3.x
-* SQLite (Development Database)
-* YOLOv11
-* Twilio API
-* Bootstrap
+The Automatic Number Plate Recognition (ANPR) system in ViScan works in two stages:
+
+1. **Number Plate Detection**
+   The YOLOv11 deep learning model is used to detect and localize the vehicle number plate from captured images.
+
+2. **Text Extraction (OCR)**
+   The detected number plate region is passed to the Gemini API, which extracts the alphanumeric vehicle registration number from the image.
+
+This hybrid approach improves detection accuracy and enables efficient violation identification.
 
 ---
 
-## 📂 Project Setup Instructions
+## 🧰 Tech Stack
 
-### 1. Clone the Repository
+| Technology           | Usage                                |
+| -------------------- | ------------------------------------ |
+| Django 5.2           | Backend Framework                    |
+| Python               | Core Programming Language            |
+| SQLite               | Development Database                 |
+| OpenCV               | Image Processing                     |
+| YOLOv11              | Number Plate Detection               |
+| Gemini API           | OCR for Number Plate Text Extraction |
+| Twilio API           | SMS Notifications                    |
+| HTML, CSS, Bootstrap | Frontend UI                          |
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1️⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/jdnavapara516/ViScan.git
@@ -38,7 +65,7 @@ cd ViScan
 
 ---
 
-### 2. Create Virtual Environment
+### 2️⃣ Create Virtual Environment
 
 ```bash
 python -m venv myenv
@@ -47,7 +74,7 @@ myenv\Scripts\activate
 
 ---
 
-### 3. Install Dependencies
+### 3️⃣ Install Required Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -55,22 +82,23 @@ pip install -r requirements.txt
 
 ---
 
-### 4. Environment Variables Setup
+### 4️⃣ Set Up Environment Variables
 
-Create a `.env` file in the root directory and add:
+Create a `.env` file in the root directory and add the following:
 
 ```
 SECRET_KEY=your-secret-key
-TWILIO_ACCOUNT_SID=your_account_sid
-TWILIO_AUTH_TOKEN=your_auth_token
-TWILIO_PHONE=your_twilio_number
+TWILIO_ACCOUNT_SID=your-account-sid
+TWILIO_AUTH_TOKEN=your-auth-token
+TWILIO_PHONE=your-twilio-phone-number
+GEMINI_API_KEY=your-gemini-api-key
 ```
 
-⚠️ Do not share your `.env` file publicly.
+⚠️ Make sure `.env` is added to `.gitignore`.
 
 ---
 
-### 5. Apply Database Migrations
+### 5️⃣ Apply Database Migrations
 
 ```bash
 python manage.py migrate
@@ -78,7 +106,7 @@ python manage.py migrate
 
 ---
 
-### 6. Create Admin User
+### 6️⃣ Create Admin Account
 
 ```bash
 python manage.py createsuperuser
@@ -86,13 +114,13 @@ python manage.py createsuperuser
 
 ---
 
-### 7. Run the Server
+### 7️⃣ Run the Server
 
 ```bash
 python manage.py runserver
 ```
 
-Visit:
+Open your browser and go to:
 
 ```
 http://127.0.0.1:8000/
@@ -100,9 +128,9 @@ http://127.0.0.1:8000/
 
 ---
 
-## 🧠 ANPR Model Setup
+## 🧠 Model Configuration
 
-Ensure your trained YOLO model file is placed inside:
+Place your trained YOLOv11 model file inside:
 
 ```
 core/ml_models/
@@ -121,9 +149,9 @@ core/anpr.py
 ```
 ViScan/
 │
-├── brts/
-├── core/
-│   ├── ml_models/
+├── brts/               # Project Settings
+├── core/               # Main Application
+│   ├── ml_models/      # YOLO Model Files
 │   ├── templates/
 │   ├── static/
 │   ├── anpr.py
@@ -132,28 +160,23 @@ ViScan/
 │
 ├── static/
 ├── templates/
-├── .env (ignored)
-└── manage.py
+├── manage.py
+└── .env (ignored)
 ```
 
 ---
 
 ## 📩 SMS Integration
 
-SMS notifications are sent using Twilio API when a violation is detected.
+Twilio API is used to notify vehicle owners via SMS when a violation is detected.
 
 ---
 
-## 📜 License
+## 📌 Future Enhancements
 
-This project is licensed under the MIT License.
+* Real-time CCTV integration
+* Cloud-based deployment
+* Payment Gateway Integration
+* AI-based Traffic Analytics
 
 ---
-
-Now:
-
-```bash
-git add README.md
-git commit -m "Updated README"
-git push
-```
