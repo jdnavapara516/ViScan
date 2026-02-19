@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h2 class="fw-bold text-primary mb-3">About BRTS Enforcement</h2>
+          <p class="lead">BRTS Enforcement is a modern platform for managing bus rapid transit violations, payments, and user profiles. Our mission is to make urban transport safer and more efficient through technology.</p>
+          <hr>
+          <h5 class="mt-4">Our Vision</h5>
+          <p>To provide a seamless experience for commuters and authorities, ensuring transparency and accountability in public transport enforcement.</p>
+          <h5 class="mt-4">Contact</h5>
+          <p>For more information, visit our <a href="{% url 'contact' %}">Contact</a> page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ViScan - Home{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Hero ===== */
+.hero {
+    text-align: center;
+    padding: 70px 0 50px;
+}
+
+.hero-icon {
+    width: 85px;
+    height: 85px;
+    margin: auto;
+    border-radius: 50%;
+    background: linear-gradient(to right,#22c55e,#3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 36px;
+}
+
+.hero h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-top: 20px;
+}
+
+.hero p {
+    color: #475569;
+    font-size: 1.25rem;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+/* ===== Buttons ===== */
+.btn-gradient {
+    background: linear-gradient(to right,#22c55e,#3b82f6);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+.btn-gradient:hover { opacity: .9; color:white; }
+
+/* ===== Feature Cards ===== */
+.feature-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    padding: 24px;
+    height: 100%;
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    margin-bottom:15px;
+}
+
+.icon-green { background:#dcfce7; color:#16a34a; }
+.icon-blue { background:#dbeafe; color:#2563eb; }
+.icon-purple { background:#f3e8ff; color:#9333ea; }
+
+/* ===== Key Features Section ===== */
+.key-features {
+    margin-top: 50px;
+    background: linear-gradient(to right,#22c55e,#3b82f6);
+    border-radius: 12px;
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.key-item i {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+/* ===== CTA ===== */
+.cta {
+    text-align: center;
+    padding: 60px 0;
+}
+
+.cta h2 {
+    font-weight: 700;
+}
+
+/* ===== Footer ===== */
+.home-footer {
+    border-top: 1px solid #e5e7eb;
+    text-align:center;
+    padding: 20px 0;
+    color:#64748b;
+    margin-top:40px;
+}
+</style>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="hero-icon">
+        <i class="bi bi-shield-check"></i>
+    </div>
+
+    <h1>ViScan</h1>
+    <p>
+        Advanced violation detection and management system.  
+        Monitor, detect, and manage traffic violations efficiently.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+        {% if user.is_authenticated %}
+            <a href="{% url 'user_dashboard' %}" class="btn btn-gradient px-4 py-2">
+                Get Started
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-gradient px-4 py-2">
+                Get Started
+            </a>
+            <a href="{% url 'register' %}" class="btn btn-outline-secondary px-4 py-2">
+                Register
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ================= FEATURE CARDS ================= -->
+<div class="row g-4 mb-5">
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon icon-green">
+                <i class="bi bi-camera"></i>
+            </div>
+            <h4 class="fw-bold">Violation Detection</h4>
+            <p class="text-muted mb-0">
+                Capture and analyze traffic violations in real-time using advanced detection technology.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon icon-blue">
+                <i class="bi bi-wallet2"></i>
+            </div>
+            <h4 class="fw-bold">Digital Wallet</h4>
+            <p class="text-muted mb-0">
+                Manage your wallet and pay fines conveniently through our secure payment system.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <div class="feature-icon icon-purple">
+                <i class="bi bi-grid"></i>
+            </div>
+            <h4 class="fw-bold">User Dashboard</h4>
+            <p class="text-muted mb-0">
+                Track your vehicles, violations, and payments all in one centralized dashboard.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= KEY FEATURES ================= -->
+<section class="key-features">
+    <h2 class="fw-bold mb-4">Key Features</h2>
+
+    <div class="row text-center">
+
+        <div class="col-md-3 key-item">
+            <i class="bi bi-car-front"></i>
+            <h5 class="fw-bold">Vehicle Management</h5>
+            <p>Register and manage multiple vehicles</p>
+        </div>
+
+        <div class="col-md-3 key-item">
+            <i class="bi bi-exclamation-triangle"></i>
+            <h5 class="fw-bold">Violation Tracking</h5>
+            <p>Monitor all traffic violations</p>
+        </div>
+
+        <div class="col-md-3 key-item">
+            <i class="bi bi-wallet2"></i>
+            <h5 class="fw-bold">Easy Payments</h5>
+            <p>Pay fines through wallet</p>
+        </div>
+
+        <div class="col-md-3 key-item">
+            <i class="bi bi-shield-check"></i>
+            <h5 class="fw-bold">Secure System</h5>
+            <p>Protected data and transactions</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta">
+    <h2>Ready to get started?</h2>
+    <p class="text-muted">Join ViScan today</p>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'user_dashboard' %}" class="btn btn-gradient px-4 py-2">
+            Go to Dashboard
+        </a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-gradient px-4 py-2">
+            Create Account
+        </a>
+    {% endif %}
+</section>
+
+
+{% endblock %}

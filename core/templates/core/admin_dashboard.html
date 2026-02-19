@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Page ===== */
+.admin-page {
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+/* ===== Headings ===== */
+.admin-title {
+    font-weight: 700;
+    font-size: 2rem;
+}
+
+/* ===== Stat Cards ===== */
+.stat-card {
+    border-radius: 12px;
+    padding: 22px;
+    color: white;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+}
+.stat-blue { background: linear-gradient(to right,#3b82f6,#2563eb); }
+.stat-green { background: linear-gradient(to right,#22c55e,#16a34a); }
+.stat-yellow { background: linear-gradient(to right,#eab308,#ca8a04); }
+.stat-red { background: linear-gradient(to right,#ef4444,#dc2626); }
+
+.stat-card small { opacity: .9; }
+.stat-card h3 { font-size: 2rem; margin-top: 5px; }
+
+/* ===== Cards ===== */
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.dashboard-card .card-header {
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+}
+
+/* ===== Scroll Areas ===== */
+.scroll-area {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.scroll-large {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+/* nice scrollbar */
+.scroll-area::-webkit-scrollbar,
+.scroll-large::-webkit-scrollbar {
+    width: 6px;
+}
+.scroll-area::-webkit-scrollbar-thumb,
+.scroll-large::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+
+/* ===== Table ===== */
+.table thead {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    z-index: 2;
+}
+
+.table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.table tbody tr:hover {
+    background: #f9fafb;
+}
+
+/* ===== Violation status ===== */
+.badge-paid { background:#dcfce7; color:#15803d; }
+.badge-due { background:#fee2e2; color:#b91c1c; }
+.badge-disputed { background:#fef3c7; color:#b45309; }
+
+/* ===== User / Violation Item ===== */
+.info-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.info-item:hover { background:#f9fafb; }
+
+/* ===== Buttons ===== */
+.btn-theme {
+    background: #16a34a;
+    border: none;
+    color: white;
+}
+.btn-theme:hover { background: #15803d; }
+
+</style>
+
+<div class="admin-page py-4">
+
+<div class="container">
+
+    <!-- ===== Heading ===== -->
+    <div class="mb-4">
+        <h2 class="admin-title">
+            <i class="bi bi-shield-check text-success me-2"></i>Admin Dashboard
+        </h2>
+        <p class="text-muted">Manage system operations</p>
+    </div>
+
+    <!-- ===== Stats ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-blue">
+                <small>Total Users</small>
+                <h3>{{ users|length }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-green">
+                <small>Total Vehicles</small>
+                <h3>{{ vehicles|length }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-yellow">
+                <small>Total Violations</small>
+                <h3>{{ violations|length }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-red">
+                <small>Pending</small>
+                <h3>4
+                    {% for v in violations %}{% if v.status == "pending" %}{% endif %}{% endfor %}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Vehicles ===== -->
+    <div class="card dashboard-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-car-front-fill text-success me-2"></i>All Vehicles</span>
+            <a href="{% url 'admin_add_vehicle' %}" class="btn btn-sm btn-theme">
+                <i class="bi bi-plus"></i> Add Vehicle
+            </a>
+        </div>
+
+        <div class="scroll-large">
+            {% if vehicles %}
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Plate Number</th>
+                        <th>Owner</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for v in vehicles %}
+                    <tr>
+                        <td class="fw-bold">{{ v.plate_number|upper }}</td>
+                        <td>{% if v.user %}{{ v.user.username }}{% else %}<em>unassigned</em>{% endif %}</td>
+                        <td>{{ v.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <a href="{% url 'admin_edit_vehicle' v.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'admin_delete_vehicle' v.id %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <div class="p-3 text-muted">No vehicles found.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ===== Users + Violations ===== -->
+    <div class="row g-4">
+
+        <!-- Users -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <i class="bi bi-people-fill text-primary me-2"></i>All Users
+                </div>
+
+                <div class="card-body scroll-area">
+                    {% if users %}
+                        {% for u in users %}
+                        <div class="info-item">
+                            <strong>{{ u.username }}</strong>
+                            <div class="text-muted small">Email: {{ u.email|default:"-" }}</div>
+                            {% if u.is_staff %}
+                                <span class="badge bg-primary mt-1">Admin</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No users found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Violations -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card">
+                <div class="card-header">
+                    <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Recent Violations
+                </div>
+
+                <div class="card-body scroll-area">
+                    {% if violations %}
+                        {% for viol in violations %}
+                        <div class="info-item">
+                            <div class="d-flex justify-content-between mb-1">
+                                <strong>{{ viol.vehicle.plate_number }}</strong>
+
+                                {% if viol.status == "paid" %}
+                                    <span class="badge badge-paid">Paid</span>
+                                {% elif viol.status == "due" %}
+                                    <span class="badge badge-due">Due</span>
+                                {% elif viol.status == "disputed" %}
+                                    <span class="badge badge-disputed">Disputed</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ viol.status }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">{{ viol.created|date:"d M Y" }}</small>
+                                <strong>₹{{ viol.amount|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No violations recorded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

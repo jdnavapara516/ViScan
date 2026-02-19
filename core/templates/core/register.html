@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Page ===== */
+body {
+    background: #f9fafb;
+}
+
+/* ===== Wrapper ===== */
+.register-wrapper {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+}
+
+/* ===== Card ===== */
+.register-card {
+    width: 100%;
+    max-width: 500px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.10);
+    overflow: hidden;
+}
+
+/* ===== Header ===== */
+.register-header {
+    background: linear-gradient(to right, #22c55e, #3b82f6);
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+.register-header h3 {
+    margin: 0;
+    font-weight: bold;
+}
+
+/* ===== Body ===== */
+.register-body {
+    padding: 30px;
+}
+
+/* ===== Inputs ===== */
+.form-label {
+    font-weight: 600;
+    color: #374151;
+}
+
+.input-group-text {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #16a34a;
+}
+
+.form-control {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+.form-control:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+}
+
+/* ===== Button ===== */
+.btn-register {
+    background: linear-gradient(to right, #22c55e, #3b82f6);
+    border: none;
+    color: white;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.btn-register:hover {
+    opacity: 0.9;
+}
+
+/* ===== Links ===== */
+.login-link a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+</style>
+
+<div class="register-wrapper">
+
+    <div class="register-card">
+
+        <!-- Header -->
+        <div class="register-header">
+            <h3>
+                <i class="bi bi-person-plus-fill me-2"></i>
+                Create New Account
+            </h3>
+        </div>
+
+        <!-- Body -->
+        <div class="register-body">
+
+            {% if error %}
+                <div class="alert alert-danger text-center alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input name="username" type="text" id="id_username"
+                               class="form-control"
+                               placeholder="Choose a unique username"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input name="password" type="password" id="id_password"
+                               class="form-control"
+                               placeholder="Choose a strong password"
+                               required>
+                    </div>
+                    <div class="form-text">Must be at least 8 characters long.</div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label for="id_email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input name="email" type="email" id="id_email"
+                               class="form-control"
+                               placeholder="you@example.com"
+                               required>
+                    </div>
+                </div>
+                <!-- Mobile Number -->
+                 <div class="mb-3">
+                    <label for="mobile_number" class="form-label">Mobile Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                        <input name="mobile_number" type="tel" id="id_mobile_number"
+                               class="form-control"
+                               placeholder="+910123456789"
+                               required>
+                    </div>
+                </div>
+
+                <!-- UPI -->
+                <div class="mb-4">
+                    <label for="id_upi_id" class="form-label">UPI ID (For Wallet Payments)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-wallet2"></i></span>
+                        <input name="upi_id" type="text" id="id_upi_id"
+                               class="form-control"
+                               placeholder="example@upi"
+                               required>
+                    </div>
+                    <div class="form-text">
+                        Required for wallet top-ups and fine payments.
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button class="btn btn-register w-100" type="submit">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Register Account
+                </button>
+
+                <hr class="my-4">
+
+                <p class="text-center text-muted login-link mb-0">
+                    Already registered?
+                    <a href="{% url 'login' %}">Log in here</a>
+                </p>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Violation #{{ violation.id }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Page ===== */
+.violation-page {
+    background: #f8fafc;
+}
+
+/* ===== Header Strip ===== */
+.violation-strip {
+    background: linear-gradient(to right,#ef4444,#f97316);
+    color: white;
+    border-radius: 12px;
+    padding: 18px 24px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.12);
+}
+
+/* ===== Main Panel ===== */
+.main-panel {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.08);
+    overflow: hidden;
+}
+
+/* ===== Image Section ===== */
+.image-panel {
+    background: #f1f5f9;
+    height: 100%;
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-panel img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== Details ===== */
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-row:last-child { border-bottom: none; }
+
+.label {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.value {
+    font-weight: 600;
+    color: #111827;
+}
+
+/* ===== Fine Box ===== */
+.fine-box {
+    background: linear-gradient(to right,#ecfdf3,#eff6ff);
+    border-radius: 10px;
+    padding: 16px;
+}
+
+/* ===== Status ===== */
+.badge-pending { background:#fee2e2; color:#b91c1c; }
+.badge-paid { background:#dcfce7; color:#15803d; }
+.badge-due { background:#fef3c7; color:#b45309; }
+
+/* ===== Buttons ===== */
+.btn-gradient {
+    background: linear-gradient(to right,#22c55e,#3b82f6);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+.btn-gradient:hover { opacity: .9; }
+
+/* ===== Section Titles ===== */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+</style>
+
+<div class="violation-page py-4">
+<div class="container">
+
+    <!-- ===== Top Strip ===== -->
+    <div class="violation-strip mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-1 fw-bold">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Traffic Violation Report
+                </h4>
+                <small class="opacity-75">Violation ID: #{{ violation.id }}</small>
+            </div>
+
+            {% if violation.status == "pending" %}
+                <span class="badge badge-pending px-3 py-2">Pending</span>
+            {% elif violation.status == "paid" %}
+                <span class="badge badge-paid px-3 py-2">Paid</span>
+            {% elif violation.status == "due" %}
+                <span class="badge badge-due px-3 py-2">Due</span>
+            {% else %}
+                <span class="badge bg-light text-dark">{{ violation.status }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ===== Main Layout ===== -->
+    <div class="row g-4">
+
+        <!-- LEFT : IMAGE -->
+        <div class="col-lg-6">
+            <div class="main-panel h-100">
+                <div class="image-panel">
+                    {% if violation.image %}
+                        <img src="{{ violation.image }}"
+                             alt="Violation Evidence"
+                             onerror="this.src='{% static 'images/placeholder.png' %}'">
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="bi bi-image fs-1"></i>
+                            <p class="mt-2">No image available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT : DETAILS -->
+        <div class="col-lg-6">
+            <div class="main-panel p-4">
+
+                <h5 class="section-title">Violation Details</h5>
+
+                <div class="detail-row">
+                    <span class="label">Vehicle Plate</span>
+                    <span class="value">{{ violation.vehicle.plate_number|upper }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Date</span>
+                    <span class="value">{{ violation.created|date:"d M Y" }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Time</span>
+                    <span class="value">{{ violation.created|date:"H:i:s" }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Owner</span>
+                    <span class="value">
+                        {% if violation.vehicle.user %}
+                            {{ violation.vehicle.user.get_full_name|default:violation.vehicle.user.username }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Fine -->
+                <div class="fine-box mt-4 mb-4">
+                    <small class="text-muted">Fine Amount</small>
+                    <h2 class="fw-bold mb-0">₹{{ violation.amount|floatformat:2 }}</h2>
+                </div>
+
+                <!-- Description -->
+                {% if violation.description %}
+                <h6 class="section-title">Description</h6>
+                <p class="text-muted">{{ violation.description }}</p>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="mt-4">
+
+                    {% if violation.status == "pending" or violation.status == "due" %}
+                    <button class="btn btn-gradient w-100 py-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#paymentModal">
+                        <i class="bi bi-credit-card-fill me-2"></i>
+                        Pay Violation
+                    </button>
+                    {% endif %}
+
+                    <a href="{% url 'user_dashboard' %}"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<!-- ===== Payment Modal ===== -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Payment</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <p class="text-muted mb-1">Total Amount</p>
+                <h3 class="text-danger fw-bold mb-3">
+                    ₹{{ violation.amount|floatformat:2 }}
+                </h3>
+
+                <a href="{% url 'add_money' %}" class="btn btn-gradient w-100">
+                    Add Money & Pay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

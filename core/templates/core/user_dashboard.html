@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | {{ user_obj.username }}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ===== Header ===== */
+    .dashboard-title {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .dashboard-sub {
+        color: #6b7280;
+    }
+
+    /* ===== Wallet Card ===== */
+    .wallet-card {
+        background: linear-gradient(to right, #22c55e, #3b82f6);
+        color: white;
+        border-radius: 14px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .wallet-balance {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    /* ===== Cards ===== */
+    .dashboard-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .dashboard-card .card-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 600;
+    }
+
+    /* ===== Vehicle Item Hover ===== */
+    .list-group-item:hover {
+        background: #f9fafb;
+    }
+
+    /* ===== Status Badges ===== */
+    .badge-paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .badge-due {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .badge-disputed {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-gradient {
+        background: linear-gradient(to right, #22c55e, #3b82f6);
+        border: none;
+        color: white;
+        font-weight: 600;
+    }
+
+    .btn-gradient:hover {
+        opacity: 0.9;
+    }
+
+    .btn-outline-theme {
+        border: 1px solid #22c55e;
+        color: #16a34a;
+    }
+
+    .btn-outline-theme:hover {
+        background: #16a34a;
+        color: white;
+    }
+
+    /* ===== Table ===== */
+    .table th {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: #6b7280;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+
+        <!-- ===== User Info + Wallet ===== -->
+        <div class="row mb-4 g-4 align-items-stretch">
+
+            <div class="col-lg-8">
+                <h1 class="dashboard-title">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Welcome, {{ user_obj.username|capfirst }}
+                </h1>
+
+                <p class="dashboard-sub mb-1">
+                    <i class="bi bi-envelope me-1"></i>
+                    {{ user_obj.email|default:"(not set)" }}
+                </p>
+
+                <p class="dashboard-sub mb-1">
+                    <i class="bi bi-telephone me-1"></i>
+                    {{ profile.mobile_number|default:"(not set)" }}
+                </p>
+                <small class="text-muted">
+                    <i class="bi bi-calendar-check me-1"></i>
+                    Member since {{ user_obj.date_joined|date:"d M Y, H:i" }}
+                </small>
+            </div>
+
+            <!-- Wallet -->
+            <div class="col-lg-4">
+                <div class="wallet-card h-100 p-4">
+                    <p class="mb-1 text-light">Wallet Balance</p>
+                    <h3 class="wallet-balance mb-3">
+                        ₹{{ wallet_balance_rupees|floatformat:2 }}
+                    </h3>
+
+                    <a href="{% url 'add_money' %}" class="btn btn-light w-100 fw-bold">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Add Funds
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== Vehicles + Violations ===== -->
+        <div class="row g-4">
+
+            <!-- Vehicles -->
+            <div class="col-lg-6">
+                <div class="card dashboard-card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-car-front-fill text-success me-2"></i>
+                        Your Registered Vehicles
+                    </div>
+
+                    <div class="card-body p-0">
+                        {% if vehicles %}
+                        <ul class="list-group list-group-flush">
+                            {% for v in vehicles %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div>
+                                    <strong>{{ v.plate_number|upper }}</strong><br>
+                                    <small class="text-muted">
+                                        Owner: {{ v.user.get_full_name|default:v.user.username|capfirst }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-light text-secondary border">
+                                    Registered
+                                </span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="alert alert-info m-3 text-center">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            You have not added any vehicles yet.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Violations -->
+            <div class="col-lg-6">
+                <div class="card dashboard-card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-receipt-cutoff text-danger me-2"></i>
+                        Recent Violations
+                    </div>
+
+                    <div class="card-body">
+
+                        {% if violations %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Plate</th>
+                                        <th class="text-end">Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for viol in violations %}
+                                    <tr>
+
+                                        <td class="fw-bold">
+                                            {{ viol.vehicle.plate_number|upper }}
+                                        </td>
+
+                                        <td class="text-end fw-bold text-danger">
+                                            ₹{{ viol.amount|floatformat:2 }}
+                                        </td>
+
+                                        <td>
+                                            {% if viol.status == "paid" %}
+                                            <span class="badge badge-paid">Paid</span>
+                                            {% elif viol.status == "due" %}
+                                            <span class="badge badge-due">Due</span>
+                                            {% elif viol.status == "disputed" %}
+                                            <span class="badge badge-disputed">Disputed</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">{{ viol.status|capfirst }}</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <small>{{ viol.created|date:"d M Y" }}</small>
+                                        </td>
+
+                                        <td class="text-nowrap">
+
+                                            {% if viol.image or viol.status != "paid" %}
+                                            <a href="{% url 'view_violation' viol.id %}"
+                                                class="btn btn-sm btn-outline-theme me-1">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% endif %}
+
+                                            {% if viol.status == "pending" %}
+                                            <a href="{% url 'pay_violation' viol.id %}" class="btn btn-sm btn-gradient">
+                                                <i class="bi bi-credit-card-fill"></i> Pay
+                                            </a>
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% else %}
+                        <div class="alert alert-success text-center mb-0">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            No active violations found!
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
